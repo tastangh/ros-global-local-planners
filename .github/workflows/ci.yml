@@ -1,0 +1,32 @@
+name: ROS Global & Local Planners CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build and run C++17 planner tests
+        run: |
+          make all
+          make test
+
+      - name: Verify relative links in README.md
+        run: |
+          python3 - <<'EOF'
+          import os, re, sys
+          content = open("README.md", encoding="utf-8").read()
+          links = re.findall(r'!?\[[^\]]*\]\(([^)]+)\)', content)
+          broken = [t for t in links if not t.startswith(("http://", "https://", "#")) and not os.path.exists(t.split("#", 1)[0])]
+          if broken:
+              print("Broken links:", broken, file=sys.stderr)
+              sys.exit(1)
+          print(f"Verified {len(links)} link(s) in README.md.")
+          EOF

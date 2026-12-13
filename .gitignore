@@ -1,5 +1,6 @@
 build/
 devel/
-*.log
-*.swp
-
+*.o
+.vscode/
+.idea/
+.DS_Store
